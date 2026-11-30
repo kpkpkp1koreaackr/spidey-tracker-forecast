@@ -6,6 +6,8 @@
 
 위치 예측과 진위 분류의 CPU 비교 실험은 [모델·전처리 실험 보고서](experiments.md)에 정리했다. 목격 이력 길이와 7종 보조 학습은 [CPU 후속 실험](followup-experiments.md)에서 비교했다. 위치 후보와 과거 제보 흐름은 [CPU 추가 실험](context-experiments.md)에 정리했다.
 
+같은 데이터셋을 사용한 공개 노트북의 과제·기법·성능은 [Kaggle 노트북 비교](kaggle-notebook-review.md)에 정리했다.
+
 ## 번호별 실험 실행 파일
 
 | 실행 파일 | 실험 | 실행 예시 |
