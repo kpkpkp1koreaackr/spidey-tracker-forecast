@@ -40,9 +40,9 @@
 
 ```bash
 python -m pip install catboost==1.2.8
-OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python run_context_experiments.py route
-OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python run_context_experiments.py verification
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python runfile_1.py route
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python runfile_1.py verification
 python -m unittest -v
 ```
 
-[실행 코드](run_context_experiments.py) · [위치 오차](results/cpu_context/route.csv) · [구간·구역 내부 분류](results/cpu_context/routing.csv) · [진위 평가](results/cpu_context/verification.csv) · [위치 실행 설정](results/cpu_context/route.json) · [진위 실행 설정](results/cpu_context/verification.json)
+[실행 코드](runfile_1.py) · [위치 오차](results/cpu_context/route.csv) · [구간·구역 내부 분류](results/cpu_context/routing.csv) · [진위 평가](results/cpu_context/verification.csv) · [위치 실행 설정](results/cpu_context/route.json) · [진위 실행 설정](results/cpu_context/verification.json)

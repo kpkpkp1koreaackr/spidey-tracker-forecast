@@ -106,12 +106,12 @@ class TemporalCNN(nn.Module):
 
 
 class ResidualMLP(nn.Module):
-    def __init__(self, width, auxiliary_classes=0):
+    def __init__(self, width, auxiliary_classes=0, dropout=0.15):
         super().__init__()
         self.input = nn.Linear(width, 96)
         self.blocks = nn.ModuleList([
             nn.Sequential(nn.LayerNorm(96), nn.Linear(96, 96), nn.ReLU(),
-                          nn.Dropout(0.15), nn.Linear(96, 96))
+                          nn.Dropout(dropout), nn.Linear(96, 96))
             for _ in range(2)
         ])
         self.output = nn.Linear(96, 1)

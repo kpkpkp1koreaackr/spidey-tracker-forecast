@@ -6,6 +6,15 @@
 
 위치 예측과 진위 분류의 CPU 비교 실험은 [모델·전처리 실험 보고서](experiments.md)에 정리했다. 목격 이력 길이와 7종 보조 학습은 [CPU 후속 실험](followup-experiments.md)에서 비교했다. 위치 후보와 과거 제보 흐름은 [CPU 추가 실험](context-experiments.md)에 정리했다.
 
+## 번호별 실험 실행 파일
+
+| 실행 파일 | 실험 | 실행 예시 |
+|---|---|---|
+| [runfile_1.py](runfile_1.py) | 위치 후보와 과거 제보 집계 모델 비교 | `python runfile_1.py route`, `python runfile_1.py verification` |
+| [runfile_2.py](runfile_2.py) | 시간순 교차검증과 진위·위치 연결 파이프라인 | `python runfile_2.py all`, 이어서 `python runfile_2.py predict` |
+
+새 실험 실행 파일은 `runfile_3.py`부터 번호를 올린다. 각 실험의 설정과 결과 경로는 보고서에 기록한다. [연결 파이프라인 보고서](pipeline-experiments.md)
+
 ## 실행
 
 Python 3.12와 CPU에서 실행을 확인했다.
