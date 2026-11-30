@@ -42,7 +42,7 @@ def read_table(path, filename):
             return pd.read_csv(stream)
 
 
-def exact_history_hours(frame, histories, targets, sightings):
+def ordered_route_times(frame, histories, targets, sightings):
     verified = sightings.loc[sightings.is_verified.eq(1)]
     timestamps = pd.to_datetime(verified.timestamp, format="ISO8601", utc=True)
     actual = pd.DataFrame({
@@ -62,6 +62,11 @@ def exact_history_hours(frame, histories, targets, sightings):
         expected.sort_values(keys).reset_index(drop=True)
     ):
         raise ValueError("Verified sighting coordinates do not match the forecast windows.")
+    return ordered_time
+
+
+def exact_history_hours(frame, histories, targets, sightings):
+    ordered_time = ordered_route_times(frame, histories, targets, sightings)
     times = np.lib.stride_tricks.sliding_window_view(ordered_time, HISTORY_LENGTH + 1)[:, :-1]
     return (times[:, -1:] - times) / (3600 * 10**9)
 
@@ -101,7 +106,7 @@ class TemporalCNN(nn.Module):
 
 
 class ResidualMLP(nn.Module):
-    def __init__(self, width):
+    def __init__(self, width, auxiliary_classes=0):
         super().__init__()
         self.input = nn.Linear(width, 96)
         self.blocks = nn.ModuleList([
@@ -110,12 +115,17 @@ class ResidualMLP(nn.Module):
             for _ in range(2)
         ])
         self.output = nn.Linear(96, 1)
+        self.auxiliary = nn.Linear(96, auxiliary_classes) if auxiliary_classes else None
 
     def forward(self, data):
         hidden = self.input(data)
         for block in self.blocks:
             hidden = hidden + block(hidden)
-        return self.output(torch.relu(hidden))
+        hidden = torch.relu(hidden)
+        primary = self.output(hidden)
+        if self.auxiliary is None:
+            return primary
+        return torch.cat([primary, self.auxiliary(hidden)], dim=1)
 
 
 def mlp(width):

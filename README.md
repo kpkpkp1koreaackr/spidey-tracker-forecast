@@ -4,7 +4,7 @@
 
 데이터는 뉴욕을 본뜬 가상 도시에서 단일 시뮬레이션으로 생성됐다. 결과는 이미 확인된 목격 기록을 입력받는 조건에서의 성능이다. [Kaggle 원본, v2, CC0](https://www.kaggle.com/datasets/umuttuygurr/spidey-tracker-spiderman-dataset)
 
-위치 예측과 진위 분류의 CPU 비교 실험은 [모델·전처리 실험 보고서](experiments.md)에 정리했다.
+위치 예측과 진위 분류의 CPU 비교 실험은 [모델·전처리 실험 보고서](experiments.md)에 정리했다. 목격 이력 길이와 7종 보조 학습은 [CPU 후속 실험](followup-experiments.md)에서 비교했다.
 
 ## 실행
 

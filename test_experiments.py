@@ -2,12 +2,42 @@ import unittest
 
 import numpy as np
 import pandas as pd
+import torch
 
-from run_experiments import CATEGORIES, exact_history_hours, gated_measurement, past_crime_counts
-from run_experiments import verification_inputs
+from run_experiments import (
+    CATEGORIES, ResidualMLP, exact_history_hours, gated_measurement, past_crime_counts,
+    verification_inputs,
+)
+from run_followup import LOOKBACKS, false_alarm_threshold, history_inputs
 
 
 class ExperimentPreprocessingTest(unittest.TestCase):
+    def test_long_history_features_ignore_future_coordinates_and_timestamps(self):
+        length = max(LOOKBACKS)
+        values = np.column_stack([np.arange(length + 2), np.zeros(length + 2)])
+        times = np.arange(length + 2, dtype=np.int64) * (60 * 10**9)
+        expected = history_inputs(values, times, length, True)
+        values[length:] = 1000
+        times[length:] += 900 * 10**9
+        row = length - 5
+        np.testing.assert_array_equal(history_inputs(values, times, length, True)[row], expected[row])
+        np.testing.assert_array_equal(expected[row, -1, :2], [0, 0])
+
+    def test_validation_alert_cutoff_respects_false_positive_limit_with_ties(self):
+        verified = np.array([0.2] * 17 + [0.6] * 3)
+        threshold = false_alarm_threshold(verified)
+        self.assertEqual(threshold, 0.6)
+        self.assertLessEqual((verified > threshold).mean(), 0.05)
+
+    def test_auxiliary_head_keeps_the_same_initial_binary_predictor(self):
+        torch.manual_seed(42)
+        binary = ResidualMLP(4).eval()
+        torch.manual_seed(42)
+        auxiliary = ResidualMLP(4, auxiliary_classes=7).eval()
+        features = torch.ones(2, 4)
+        self.assertEqual(auxiliary(features).shape, (2, 8))
+        torch.testing.assert_close(binary(features), auxiliary(features)[:, :1])
+
     def test_exact_history_excludes_the_target_time(self):
         times = pd.date_range("2026-01-01", periods=7, freq="min", tz="UTC")
         coords = np.column_stack([np.arange(7, dtype=float), np.zeros(7)])
