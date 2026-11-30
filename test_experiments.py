@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 import torch
 
+from run_context_experiments import past_sighting_context, route_districts, routed_outputs
 from run_experiments import (
     CATEGORIES, ResidualMLP, exact_history_hours, gated_measurement, past_crime_counts,
     verification_inputs,
@@ -12,6 +13,37 @@ from run_followup import LOOKBACKS, false_alarm_threshold, history_inputs
 
 
 class ExperimentPreprocessingTest(unittest.TestCase):
+    def test_sighting_context_excludes_same_time_future_and_unnearby_points(self):
+        frame = pd.DataFrame({
+            "timestamp": pd.to_datetime([
+                "2026-01-01 11:58", "2026-01-01 11:59", "2026-01-01 12:00",
+                "2026-01-01 12:00", "2026-01-01 12:01",
+            ], utc=True),
+            "district": ["a", "a", "a", "a", "a"],
+            "latitude": [40.7, 40.9, 40.7, 40.7, 40.7],
+            "longitude": -74.0,
+            "report_source": ["app", "web", "app", "web", "web"],
+        })
+        context = past_sighting_context(frame)
+        np.testing.assert_array_equal(context[2], [2, 2, 1, 1, 1])
+        np.testing.assert_array_equal(context[2], context[3])
+        np.testing.assert_array_equal(context[2], past_sighting_context(frame.iloc[:3])[2])
+
+    def test_district_join_disambiguates_equal_timestamps_with_coordinates(self):
+        times = pd.to_datetime(["2026-01-01 12:00"] * 2, utc=True)
+        sightings = pd.DataFrame({"timestamp": times.astype(str), "is_verified": 1,
+                                 "latitude": [40.9, 40.7], "longitude": -74.0,
+                                 "district": ["north", "south"]})
+        targets = np.array([[40.7, -74.0], [40.9, -74.0]])
+        labels = route_districts(pd.DataFrame({"target_timestamp": times}), targets, sightings)
+        np.testing.assert_array_equal(labels, ["south", "north"])
+
+    def test_routing_anchors_candidate_offsets_and_selects_top_class(self):
+        prediction = torch.tensor([[0.0, 2.0, 0.0, 0.0, 2.0, 3.0]])
+        _, _, soft, top1 = routed_outputs(prediction, torch.tensor([[10.0, 20.0]]), None)
+        torch.testing.assert_close(top1, torch.tensor([[12.0, 23.0]]))
+        self.assertTrue(10.0 < soft[0, 0] < 12.0)
+
     def test_long_history_features_ignore_future_coordinates_and_timestamps(self):
         length = max(LOOKBACKS)
         values = np.column_stack([np.arange(length + 2), np.zeros(length + 2)])
