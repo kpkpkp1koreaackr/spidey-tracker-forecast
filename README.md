@@ -12,6 +12,8 @@
 
 Marvel 코믹스의 추적 장치, 영화 속 앱, 공식 캠페인 기능은 [스파이디 트래커 원작·공식 자료 조사](spidey-tracker-source-research.md)에 정리했다.
 
+VAE·Diffusion·Transformer·LSTM의 적용 가설과 검증 계획은 [딥러닝 모델 연구](deep-learning-model-research.md)에 정리했다.
+
 ## 번호별 실험 실행 파일
 
 | 실행 파일 | 실험 | 실행 예시 |
